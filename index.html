@@ -482,10 +482,10 @@ const ENE={
  kingp:{n:'王様ペンギン',e:'🐧',hp:16000,atk:380,rng:60,spd:14,ai:3.0,m:900,sz:3.6,area:1,boss:1,crown:1,mo:'stomp'}};
 // stage: n,name; p strength; w waves [enemy,start,interval]; boss [enemy, when castle% <=]
 const ST=[
- {n:'北海道',tag:'関所',col:'#8fc3e8',p:1,w:[['snake',12,10],['fox',2,5],['crow',20,14]],boss:[['bear',.5]],cas:1800},
+ {n:'北海道',tag:'関所',col:'#8fc3e8',p:1,w:[['tanuki',25,18],['snake',12,10],['fox',2,5],['crow',20,14]],boss:[['bear',.5]],cas:1800},
  {n:'東北',col:'#9ad07a',p:1.1,w:[['frog',15,11],['fox',2,5],['crow',10,9],['tanuki',25,14]],cas:2000},
- {n:'関東',col:'#f2b36b',p:1.5,w:[['bee',8,7],['snake',14,10],['fox',2,4],['crow',6,8],['monkey',20,12]],cas:2600},
- {n:'中部',col:'#c9a2e6',p:1.8,w:[['frog',8,9],['bee',18,8],['monkey',2,7],['boar',14,14],['crow',4,9]],cas:3200},
+ {n:'関東',col:'#f2b36b',p:1.5,w:[['tanuki',30,20],['bee',8,7],['snake',14,10],['fox',2,4],['crow',6,8],['monkey',20,12]],cas:2600},
+ {n:'中部',col:'#c9a2e6',p:1.8,w:[['tanuki',20,18],['frog',8,9],['bee',18,8],['monkey',2,7],['boar',14,14],['crow',4,9]],cas:3200},
  {n:'近畿',tag:'関所',col:'#f28c8c',p:2.6,w:[['cow',35,22],['bee',6,7],['monkey',2,6],['deer',12,16],['boar',20,15]],cas:4200},
  {n:'中国',col:'#7fd1c3',p:2.6,w:[['snake',3,6],['cow',30,20],['boar',4,10],['tanuki',2,6],['deer',20,18]],cas:4600},
  {n:'四国・九州',col:'#f7d46a',p:3.2,w:[['frog',5,8],['cow',25,18],['monkey',2,5],['deer',10,14],['bear',30,30]],cas:5200},
@@ -1040,7 +1040,7 @@ function drawNyan(g,id,x,y,s,t,face){// feet at x,y; height ~ 34*s
  g.restore()}
 const VAR={red:{c:'#ff5a4a',n:'赤い',f:d=>({atk:d.atk*1.3,hp:d.hp*1.4,m:Math.round(d.m*1.5)})},black:{c:'#80808c',n:'黒い',f:d=>({hp:d.hp*1.3})},alien:{c:'#7fd8d0',n:'エイリアン',f:d=>({spd:d.spd*1.3})},zombie:{c:'#9a6ad0',n:'ゾンビ',f:()=>({})}};
 const VC=new Map();function vimg(im,v){const k=v;let m=VC.get(im);if(!m){m={};VC.set(im,m)}if(m[k])return m[k];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);try{const D=x.getImageData(0,0,c.width,c.height),p=D.data;for(let i=0;i<p.length;i+=4){const L=.3*p[i]+.59*p[i+1]+.11*p[i+2],w=L<70?L:Math.min(255,70+(L-70)*1.6);p[i]=p[i+1]=p[i+2]=w}x.putImageData(D,0,0)}catch(e){}x.globalCompositeOperation='multiply';x.fillStyle=VAR[v].c;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);c.naturalWidth=c.width;c.naturalHeight=c.height;m[k]=c;return c}
-function varDef(d,k){if(!B||!B.r)return d;if(B.r===1){const strong=d.boss||d.hp>=400;if(!strong)return Object.assign({},d,VAR.black.f(d),{v:'black',n:VAR.black.n+d.n});B.redSeen=B.redSeen||{};if(!B.redSeen[k]){B.redSeen[k]=1;B.fx.push({t:0,dur:2,ban:'赤い'+d.n+'がきた！やばい！'});B.fx.push({t:0,dur:1.4,ono:'ゴゴゴゴ…',col:'#ff4a3a',x:ENX-80,y:-70,k:1.3,rot:-.08});beep(70,.4,'sawtooth',.07)}return Object.assign({},d,VAR.red.f(d),{v:'red',n:'赤い'+d.n})}const ks=Object.keys(ENE),h=ks.indexOf(k);const v=B.r===1?(h%2?'red':'black'):(h%2?'alien':'zombie');return Object.assign({},d,VAR[v].f(d),{v,n:VAR[v].n+d.n})}
+function varDef(d,k){if(!B)return d;const strong=d.boss||d.hp>=200;if(!B.r){S.met=S.met||{};if(S.met[k]==null)S.met[k]=B.i;if(!strong||S.met[k]>=B.i)return d}else if(B.r===1){if(!strong)return Object.assign({},d,VAR.black.f(d),{v:'black',n:VAR.black.n+d.n})}else{const h=Object.keys(ENE).indexOf(k),v=h%2?'alien':'zombie';return Object.assign({},d,VAR[v].f(d),{v,n:VAR[v].n+d.n})}B.redSeen=B.redSeen||{};if(!B.redSeen[k]){B.redSeen[k]=1;B.fx.push({t:0,dur:2,ban:'赤い'+d.n+'がきた！やばい！'});B.fx.push({t:0,dur:1.4,ono:'ゴゴゴゴ…',col:'#ff4a3a',x:ENX-80,y:-70,k:1.3,rot:-.08});beep(70,.4,'sawtooth',.07)}return Object.assign({},d,VAR.red.f(d),{v:'red',n:'赤い'+d.n})}
 let FL=0;const TC=new Map();function tint(im){let c=TC.get(im);if(c)return c;c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);TC.set(im,c);return c}
 function star(g,x,y,r){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fill()}
 function drawKana(g,x,y,s,t){const im=img('kana');g.save();g.translate(x,y+Math.sin(t*2)*2);g.scale(s,s);
