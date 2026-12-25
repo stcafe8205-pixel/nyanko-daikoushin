@@ -479,6 +479,11 @@ const ENE={
  camel:{n:'ラクダ',e:'🐫',hp:1600,atk:90,rng:32,spd:42,ai:1.5,m:140,sz:1.7,mo:'kick'},
  shark:{n:'サメ',e:'🦈',hp:1300,atk:150,rng:30,spd:55,ai:1.4,m:140,sz:1.6,mo:'claw'},
  ufo:{n:'巨大UFO',e:'🛸',hp:12000,atk:260,rng:110,spd:18,ai:2.4,m:800,sz:3,fly:1,area:1,boss:1,mo:'shot'},
+ kao:{n:'顔だけ',e:'🗿',hp:9000,atk:300,rng:60,spd:9,ai:2.6,m:700,sz:3.4,area:1,boss:1,mo:'head'},
+ tekubi:{n:'手首だけ',e:'✋',hp:3000,atk:220,rng:40,spd:38,ai:1.2,m:300,sz:1.8,area:1,mo:'claw'},
+ hayaguma:{n:'しっぷうグマ',e:'🐻',hp:900,atk:420,rng:26,spd:160,ai:1,m:220,sz:1.6,mo:'claw'},
+ zou:{n:'ゾウ',e:'🐘',hp:14000,atk:180,rng:170,spd:11,ai:3.2,m:550,sz:2.8,area:1,mo:'stomp'},
+ bahamut:{n:'バハムート',e:'🐉',hp:45000,atk:650,rng:160,spd:13,ai:3.6,m:2500,sz:4.2,area:1,boss:1,mo:'fire'},
  kingp:{n:'王様ペンギン',e:'🐧',hp:16000,atk:380,rng:60,spd:14,ai:3.0,m:900,sz:3.6,area:1,boss:1,crown:1,mo:'stomp'}};
 // stage: n,name; p strength; w waves [enemy,start,interval]; boss [enemy, when castle% <=]
 const ST=[
@@ -488,15 +493,15 @@ const ST=[
  {n:'中部',col:'#c9a2e6',p:1.8,w:[['tanuki',20,18],['frog',8,9],['bee',18,8],['monkey',2,7],['boar',14,14],['crow',4,9]],cas:3200},
  {n:'近畿',tag:'関所',col:'#f28c8c',p:2.6,w:[['cow',35,22],['bee',6,7],['monkey',2,6],['deer',12,16],['boar',20,15]],cas:4200},
  {n:'中国',col:'#7fd1c3',p:2.6,w:[['snake',3,6],['cow',30,20],['boar',4,10],['tanuki',2,6],['deer',20,18]],cas:4600},
- {n:'四国・九州',col:'#f7d46a',p:3.2,w:[['frog',5,8],['cow',25,18],['monkey',2,5],['deer',10,14],['bear',30,30]],cas:5200},
+ {n:'四国・九州',col:'#f7d46a',p:3.2,w:[['hayaguma',40,30],['frog',5,8],['cow',25,18],['monkey',2,5],['deer',10,14],['bear',30,30]],cas:5200},
  {n:'沖縄',tag:'ボス',col:'#5ec0e0',p:2.2,w:[['snake',5,8],['frog',15,10],['crow',2,5],['boar',10,12]],boss:[['turtle',.9]],cas:7000},
- {n:'群馬',tag:'隠しボス',col:'#b6402f',p:2.4,w:[['cow',15,14],['bee',3,5],['monkey',2,4],['boar',6,8],['bear',20,22],['deer',10,12]],boss:[['daruma',.8],['crane',.5]],cas:12000,hidden:1},
+ {n:'群馬',tag:'隠しボス',col:'#b6402f',p:2.4,w:[['tekubi',10,16],['cow',15,14],['bee',3,5],['monkey',2,4],['boar',6,8],['bear',20,22],['deer',10,12]],boss:[['daruma',.8],['kao',.55],['crane',.35]],cas:12000,hidden:1},
  {n:'アジア',col:'#e8a15a',p:1.4,w:[['snake',6,8],['bat',20,12],['panda',4,12],['wolf',2,8]],cas:9000,world:1},
  {n:'ヨーロッパ',col:'#7aa6e8',p:1.6,w:[['bat',8,9],['cow',20,16],['wolf',2,6],['bear',14,20]],cas:10000,world:1},
- {n:'アフリカ',tag:'関所',col:'#e8c35a',p:2.2,w:[['gorilla',30,22],['camel',15,16],['wolf',2,7],['lion',25,18],['rhino',45,26]],cas:13000,world:1},
- {n:'アメリカ',col:'#e87a7a',p:2.2,w:[['shark',25,18],['bat',6,8],['wolf',2,7],['croc',15,16],['bear',35,24]],cas:14000,world:1},
- {n:'オセアニア',col:'#6ad0a0',p:2.5,w:[['shark',20,16],['camel',35,20],['wolf',2,7],['kanga',18,12],['croc',30,18]],cas:16000,world:1},
- {n:'南極',tag:'ボス',col:'#cfe8f7',p:2.2,w:[['bat',8,9],['shark',30,20],['peng',2,6],['peng',12,9]],boss:[['kingp',.85],['ufo',.4]],cas:22000,world:1}];
+ {n:'アフリカ',tag:'関所',col:'#e8c35a',p:2.2,w:[['zou',35,40],['gorilla',30,22],['camel',15,16],['wolf',2,7],['lion',25,18],['rhino',45,26]],cas:13000,world:1},
+ {n:'アメリカ',col:'#e87a7a',p:2.2,w:[['hayaguma',25,24],['shark',25,18],['bat',6,8],['wolf',2,7],['croc',15,16],['bear',35,24]],boss:[['ufo',.5]],cas:14000,world:1},
+ {n:'オセアニア',col:'#6ad0a0',p:2.5,w:[['tekubi',20,20],['hayaguma',40,28],['shark',20,16],['camel',35,20],['wolf',2,7],['kanga',18,12],['croc',30,18]],cas:16000,world:1},
+ {n:'南極',tag:'ボス',col:'#cfe8f7',p:2.2,w:[['bat',8,9],['shark',30,20],['peng',2,6],['peng',12,9]],boss:[['kingp',.85],['bahamut',.4]],cas:22000,world:1}];
 const RND=['ふつう','むずかしい','すごくむずかしい'],RMUL=[1,1.7,2.6],HARD=[1.2,1.2,1.3,1.5,1.45,1.55,1.6,2,2.1,1.8,1.9,1.8,2,1.9,2.1];
 const GATCHA_COST=15,PACKS=[[10,'¥120'],[50,'¥610'],[120,'¥1,220'],[300,'¥3,060'],[700,'¥6,100']];
 /* ===== save ===== */
