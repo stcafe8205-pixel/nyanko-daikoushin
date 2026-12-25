@@ -1147,18 +1147,18 @@ function drawTeam(){sortTeam();const sl=$('tSlots');sl.innerHTML='';for(let k=0;
 let powTab=0;
 let powSel=0;
 function drawPow(){root.querySelectorAll('#tPT button').forEach(b=>b.classList.toggle('on',+b.dataset.t===powTab));const row=$('tPRow');row.innerHTML='';const items=[];
- if(powTab===0)PW.forEach(p=>{const l=pl(p.k);items.push({h:p.ic,n:p.n,lv:l,d:p.d,e:`いま ${p.f(l-1)}${l<20?' → '+p.f(l):''}`,c:pwCost(l),buy:()=>{S.pw[p.k]=l+1}})});
+ if(powTab===0)PW.forEach(p=>{const l=pl(p.k);items.push({h:p.ic,n:p.n,lv:l,d:p.d,e:`いま ${p.f(l-1)}${l<20?' → '+p.f(l):''}`,c:pwCost(l),mx:20,buy:()=>{S.pw[p.k]=l+1}})});
  else for(let id=1;id<UNITS.length;id++){const lv=S.u[id];if(!lv)continue;const u=UNITS[id],m=lvMul(id);
-  items.push({h:()=>unitIcon(id),n:u.n,lv,d:DESC[id],e:`体力 ${Math.round(u.hp*m)}・${u.heal?'回復 '+Math.round(u.heal*m):'攻撃 '+Math.round(u.atk*m)}`,c:50*lv,buy:()=>{S.u[id]++}})}
+  items.push({h:()=>unitIcon(id),n:u.n,lv,d:DESC[id],e:`体力 ${Math.round(u.hp*m)}・${u.heal?'回復 '+Math.round(u.heal*m):'攻撃 '+Math.round(u.atk*m)}`,c:lv<20?50*lv:1000+(lv-19)*500,mx:30,buy:()=>{S.u[id]++}})}
  powSel=Math.max(0,Math.min(items.length-1,powSel));
  items.forEach((it,k)=>{const c=document.createElement('button');c.className='pc2'+(k===powSel?' sel':'');c.innerHTML=`<div class="pn">${it.n}</div>`;const a=document.createElement('div');a.className='pa';
   if(typeof it.h==='string')a.innerHTML=`<span class="pi">${it.h}</span>`;else a.appendChild(it.h());
-  a.insertAdjacentHTML('beforeend',`<div class="plv"><small>${it.lv>=20?'MAX<br>':''}レベル</small>${it.lv}</div>`);c.appendChild(a);
+  a.insertAdjacentHTML('beforeend',`<div class="plv"><small>${it.lv>=it.mx?'MAX<br>':''}レベル</small>${it.lv}</div>`);c.appendChild(a);
   c.onclick=()=>{if(powSel===k)return;powSel=k;beep(600,.04,'triangle',.06);tapv();drawPow()};row.appendChild(c)});
  $('tPD').innerHTML=items.map((_,k)=>`<i class="${k===powSel?'on':''}"></i>`).join('');
- const it=items[powSel];$('tPDesc').innerHTML=`<b>${it.n}</b>${it.d}<span>${it.e}</span>`;
- $('tPCost').innerHTML=it.lv>=20?'MAXレベルです':`必要 🌰<b>${it.c}</b>`;
- const b=$('tPBuy');b.textContent=it.lv>=20?'MAX':'パワーアップ!!';b.disabled=it.lv>=20;b.classList.toggle('off',it.lv<20&&S.acorn<it.c);
+ const it=items[powSel];$('tPDesc').innerHTML=`<b>${it.n}</b>${it.d}<span>${it.e}</span>`+(it.mx===30&&it.lv>=20&&it.lv<30?'<span style="color:#ffe14a">レベル20からは どんぐりで30まで育てられる！</span>':'');
+ $('tPCost').innerHTML=it.lv>=it.mx?'MAXレベルです':`必要 🌰<b>${it.c}</b>`;
+ const b=$('tPBuy');b.textContent=it.lv>=it.mx?'MAX':'パワーアップ!!';b.disabled=it.lv>=it.mx;b.classList.toggle('off',it.lv<it.mx&&S.acorn<it.c);
  b.onclick=()=>{if(S.acorn<it.c){msg('どんぐりが足りない','ステージに勝つと、どんぐり🌰がもらえます。',[['OK']]);return}S.acorn-=it.c;it.buy();cnt('pow');save();beep(880,.08,'triangle',.1);beep(1175,.1,'triangle',.08,.06);tapv();refresh()};
  requestAnimationFrame(()=>{const s_=row.querySelector('.sel');if(s_)row.scrollTo({left:s_.offsetLeft-row.clientWidth/2+s_.offsetWidth/2,behavior:'smooth'})})}
 function drawShop(){const sp=$('tSpec');sp.innerHTML='';SPECIAL.forEach(([id,cost])=>{const d=document.createElement('div');d.className='pack';d.appendChild(unitIcon(id));d.lastChild.style.cssText='width:48px;height:48px';d.insertAdjacentHTML('beforeend',`<b>${UNITS[id].n}<br><small style="font-size:11px;font-weight:600">${DESC[id]}</small></b>`);
@@ -1177,7 +1177,7 @@ function spin(n,kind,free){if(spinning)return;kind=kind||'r';const nC=kind==='n'
  const top=Math.max(...res.map(x=>x[1]));[0,.25,.5,.75,1].forEach(a=>beep(500+a*400,.08,'square',.04,a));
  setTimeout(()=>{cap.className='cap pop c'+top;cap.textContent=['🙂','✨','🌈','👑'][top];if(top>=2){hap();[523,659,784,1046,1318].forEach((f,i)=>beep(f,.16,'triangle',.1,i*.09))}else{beep(784,.12,'triangle',.1);tapv()}},1300);
  setTimeout(()=>{spinning=false;
-  const out=res.map(([id,r])=>{const dup=!!S.u[id];S.u[id]=dup?Math.min(20,S.u[id]+1):1;return{id,r,dup,lv:S.u[id]}});save();refresh();
+  const out=res.map(([id,r])=>{const dup=!!S.u[id];S.u[id]=dup?(S.u[id]>=20?S.u[id]:S.u[id]+1):1;return{id,r,dup,lv:S.u[id]}});save();refresh();
   const title=['ふつう','レア！','激レア！！','超激レア！！！'][top];
   if(pulls===1){const o=out[0],ic=unitIcon(o.id);ic.style.cssText='width:96px;height:96px';msg(title,'',[['OK']]);$('tMsgB').append(ic);
    $('tMsgB').insertAdjacentHTML('beforeend',`<div class="rar r${o.r}">${UNITS[o.id].n}</div><p>${o.dup?'レベルが上がった！（Lv'+o.lv+'）':'新しいなかま！「へんせい」で出撃メンバーに入れよう'}</p>`);return}
