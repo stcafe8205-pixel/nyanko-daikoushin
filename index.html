@@ -451,7 +451,7 @@ const UNITS=[null,
  {n:'てんしにゃんこ',c:1400,hp:1800,atk:300,rng:160,spd:34,cd:40,ai:2.6,sz:2.2,area:1,r:2,mo:'magic'},
  {n:'ロボにゃんこ',c:1300,hp:2400,atk:280,rng:180,spd:30,cd:38,ai:2.4,sz:2.2,area:1,r:2,mo:'throw'},
  {n:'雷神にゃんこ',c:2500,hp:4000,atk:1100,rng:220,spd:36,cd:60,ai:3,sz:2.6,area:1,r:3,mo:'wave',sec:1}];
-const cTxt=id=>UNITS[id].real?'MAX':UNITS[id].c,realOK=()=>pl('wal')>=20;
+const cTxt=id=>UNITS[id].real?(B?Math.round(wmax()):Math.round(WMAX[0]*(1+.05*pe('wal')))):UNITS[id].c,realOK=()=>pl('wal')>=20;
 const ENE={
  fox:{n:'キツネ',e:'🦊',hp:70,atk:9,rng:22,spd:46,ai:1,m:18,sz:.85,mo:'head'},
  crow:{n:'カラス',e:'🐦',hp:50,atk:12,rng:22,spd:70,ai:.8,m:20,sz:.9,fly:1,mo:'head'},
@@ -1429,7 +1429,7 @@ function uiB(){const W=B.wl<7?WCOST[B.wl]:0;const T_=(id,v)=>{const el=$(id);if(
  const wk=B.wl+'|'+(B.wl<7&&B.money>=W);if(B._wk!==wk){B._wk=wk;$('tWal').innerHTML=`<span class="lv">LEVEL ${B.wl+1}</span><span class="ic">👛</span><span class="pr">${B.wl<7?W+'円':'MAX'}</span>`}
  const wok=B.wl<7&&B.money>=W&&!B.end;$('tWal').disabled=!wok;$('tWal').classList.toggle('ok',wok);
  const cok=B.can>=1&&!B.end;$('tCan').disabled=!cok;$('tCan').classList.toggle('ok',cok);{const pv=Math.round(B.can*50)*2;const el=$('tCan');if(el._p!==pv){el._p=pv;el.style.setProperty('--p',pv)}}{const sp=$('tCan').querySelector('span'),v=cok?'ビームOK!!':'';if(sp._v!==v){sp._v=v;sp.textContent=v}}
- $('tUB').querySelectorAll('.ub[data-id]').forEach(b=>{const id=+b.dataset.id,u=UNITS[id],c=B.cd[id]||0;b.classList.toggle('no',u.real?(B.realUsed||!realOK()||B.money<wmax()-.5):B.money<u.c);if(u.real)b.classList.toggle('rok',!B.realUsed&&realOK()&&B.money>=wmax()-.5);b.classList.toggle('cool',c>0);if(c>0){const w=Math.round((1-c/(B.cdM[id]||u.cd))*20)*5;if(b._w!==w){b._w=w;b.querySelector('.cd i').style.width=w+'%'}}})}
+ $('tUB').querySelectorAll('.ub[data-id]').forEach(b=>{const id=+b.dataset.id,u=UNITS[id],c=B.cd[id]||0;b.classList.toggle('no',u.real?(B.realUsed||!realOK()||B.money<wmax()-.5):B.money<u.c);if(u.real){const cv_=Math.round(wmax()),ce=b.querySelector('.c');if(ce&&ce._v!==cv_){ce._v=cv_;ce.innerHTML=cv_+'<small>円</small>'}}if(u.real)b.classList.toggle('rok',!B.realUsed&&realOK()&&B.money>=wmax()-.5);b.classList.toggle('cool',c>0);if(c>0){const w=Math.round((1-c/(B.cdM[id]||u.cd))*20)*5;if(b._w!==w){b._w=w;b.querySelector('.cd i').style.width=w+'%'}}})}
 
 const THEME=[
  {sky:['#9fd3ff','#e8f6ff'],far:'#b9cfe6',hill:['#a6d18e','#86bd6f'],tree:'pine',gr:['#8ccf6a','#6fb34f'],road:'#e8d6a8',snow:1},
