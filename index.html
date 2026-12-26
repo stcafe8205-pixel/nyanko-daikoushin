@@ -1154,7 +1154,7 @@ let powSel=0;
 function drawPow(){root.querySelectorAll('#tPT button').forEach(b=>b.classList.toggle('on',+b.dataset.t===powTab));const row=$('tPRow');row.innerHTML='';const items=[];
  if(powTab===0)PW.forEach(p=>{const l=pl(p.k);items.push({h:p.ic,n:p.n,lv:l,d:p.d,e:`いま ${p.f(l-1)}${l<20?' → '+p.f(l):''}`,c:pwCost(l),mx:20,buy:()=>{S.pw[p.k]=l+1}})});
  else for(let id=1;id<UNITS.length;id++){const lv=S.u[id];if(!lv)continue;const u=UNITS[id],m=lvMul(id);
-  items.push({h:()=>unitIcon(id),n:u.n,lv,d:DESC[id],e:u.real?'体力 ？？？・攻撃 ？？？':`体力 ${Math.round(u.hp*m)}・${u.heal?'回復 '+Math.round(u.heal*m):'攻撃 '+Math.round(u.atk*m)}`,c:lv<20?50*lv:1000+(lv-19)*500,mx:30,buy:()=>{S.u[id]++}})}
+  items.push({h:()=>unitIcon(id),n:u.n,lv,d:DESC[id],e:u.real?'体力 1・攻撃 とてもつよい':`体力 ${Math.round(u.hp*m)}・${u.heal?'回復 '+Math.round(u.heal*m):'攻撃 '+Math.round(u.atk*m)}`,c:lv<20?50*lv:1000+(lv-19)*500,mx:30,buy:()=>{S.u[id]++}})}
  powSel=Math.max(0,Math.min(items.length-1,powSel));
  items.forEach((it,k)=>{const c=document.createElement('button');c.className='pc2'+(k===powSel?' sel':'');c.innerHTML=`<div class="pn">${it.n}</div>`;const a=document.createElement('div');a.className='pa';
   if(typeof it.h==='string')a.innerHTML=`<span class="pi">${it.h}</span>`;else a.appendChild(it.h());
@@ -1199,7 +1199,7 @@ function drawMis(){root.querySelectorAll('#tMT button').forEach(b=>b.classList.t
 root.querySelectorAll('#tMT button').forEach(b=>b.onclick=()=>{misTab=b.dataset.t;drawMis()});
 function drawZk(){root.querySelectorAll('#tZT button').forEach(b=>b.classList.toggle('on',+b.dataset.t===zkTab));const L=$('tZList');L.innerHTML='';
  if(zkTab===0){let n=0;for(let id=1;id<UNITS.length;id++){const have=S.u[id];if(UNITS[id].sec&&!have)continue;if(have)n++;const d=document.createElement('button');d.className='zi'+(have?'':' lock');d.appendChild(unitIcon(id));d.insertAdjacentHTML('beforeend',`<div>${have?UNITS[id].n:'？？？'}</div>`);
-   if(have)d.onclick=()=>{const u=UNITS[id],m=lvMul(id)*starBonus(),ic=unitIcon(id);ic.style.cssText='width:96px;height:96px';msg(u.n,'',[['OK']]);$('tMsgB').append(ic);$('tMsgB').insertAdjacentHTML('beforeend',`<div class="rar r${u.r}">${['ふつう','レア','激レア','超激レア'][u.r]}　Lv${have}</div><p>${DESC[id]}</p>${u.real?'<p style="font-size:13px">体力 ？？？　攻撃力 ？？？</p>':`<p style="font-size:13px">コスト ${u.real?'おさいふMAX（おさいふLv20が必要）':u.c+'円'}　体力 ${Math.round(u.hp*m)}<br>${u.heal?'回復 '+Math.round(u.heal*m):'攻撃力 '+Math.round(u.atk*m)}　攻撃間隔 ${u.ai}秒${u.area?'<br>まとめて攻撃':''}</p>`}`)};L.appendChild(d)}
+   if(have)d.onclick=()=>{const u=UNITS[id],m=lvMul(id)*starBonus(),ic=unitIcon(id);ic.style.cssText='width:96px;height:96px';msg(u.n,'',[['OK']]);$('tMsgB').append(ic);$('tMsgB').insertAdjacentHTML('beforeend',`<div class="rar r${u.r}">${['ふつう','レア','激レア','超激レア'][u.r]}　Lv${have}</div><p>${DESC[id]}</p>${u.real?'<p style="font-size:13px">体力 1　攻撃力 とてもつよい</p>':`<p style="font-size:13px">コスト ${u.real?'おさいふMAX（おさいふLv20が必要）':u.c+'円'}　体力 ${Math.round(u.hp*m)}<br>${u.heal?'回復 '+Math.round(u.heal*m):'攻撃力 '+Math.round(u.atk*m)}　攻撃間隔 ${u.ai}秒${u.area?'<br>まとめて攻撃':''}</p>`}`)};L.appendChild(d)}
   $('tZkN').textContent=n+'/'+UNITS.filter((u,i)=>u&&(!u.sec||S.u[i])).length}
  else{const ks=Object.keys(ENE);let n=0;ks.forEach(k=>{const e=ENE[k],seen=S.seen[k];if(seen)n++;const d=document.createElement('button');d.className='zi'+(seen?'':' lock');
    d.innerHTML=(ART['e'+k]?`<img src="${ART['e'+k].src}" alt="">`:`<div class="em">${e.e==='DARUMA'?'🎎':e.e}</div>`)+`<div>${seen?e.n:'？？？'}</div>`;
