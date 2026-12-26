@@ -451,7 +451,7 @@ const UNITS=[null,
  {n:'てんしにゃんこ',c:1400,hp:1800,atk:300,rng:160,spd:34,cd:40,ai:2.6,sz:2.2,area:1,r:2,mo:'magic'},
  {n:'ロボにゃんこ',c:1300,hp:2400,atk:280,rng:180,spd:30,cd:38,ai:2.4,sz:2.2,area:1,r:2,mo:'throw'},
  {n:'雷神にゃんこ',c:2500,hp:4000,atk:1100,rng:220,spd:36,cd:60,ai:3,sz:2.6,area:1,r:3,mo:'wave',sec:1}];
-const realC=()=>Math.round(WMAX[7]*(1+.05*pe('wal'))),cTxt=id=>UNITS[id].real?realC():UNITS[id].c,realOK=()=>pl('wal')>=20;
+const WBON=37/33/19,realC=()=>7000,cTxt=id=>UNITS[id].real?realC():UNITS[id].c,realOK=()=>pl('wal')>=20;
 const ENE={
  fox:{n:'キツネ',e:'🦊',hp:70,atk:9,rng:22,spd:46,ai:1,m:18,sz:.85,mo:'head'},
  crow:{n:'カラス',e:'🐦',hp:50,atk:12,rng:22,spd:70,ai:.8,m:20,sz:.9,fly:1,mo:'head'},
@@ -523,7 +523,7 @@ const totalStars=()=>Object.values(S.clear).reduce((a,b)=>a+b,0);
 const starBonus=()=>1+totalStars()*.01;
 const lvMul=id=>1+.2*((S.u[id]||1)-1);
 const PW=[
- {k:'wal',n:'おさいふの大きさ',ic:'👛',d:'お金をためられる上限が増える',f:l=>'+'+l*5+'%'},
+ {k:'wal',n:'おさいふの大きさ',ic:'👛',d:'お金をためられる上限が増える',f:l=>'+'+Math.round(l*WBON*100)+'%'},
  {k:'rate',n:'お金のたまる速さ',ic:'💰',d:'お金が増えるスピードが上がる',f:l=>'+'+l*5+'%'},
  {k:'cas',n:'お城の体力',ic:'🏯',d:'にゃんこ城がかたくなる',f:l=>'+'+l*10+'%'},
  {k:'cd',n:'出撃のはやさ',ic:'⏱️',d:'つぎのにゃんこを出せるまでが短くなる',f:l=>'-'+l*2+'%'},
@@ -1199,7 +1199,7 @@ function drawMis(){root.querySelectorAll('#tMT button').forEach(b=>b.classList.t
 root.querySelectorAll('#tMT button').forEach(b=>b.onclick=()=>{misTab=b.dataset.t;drawMis()});
 function drawZk(){root.querySelectorAll('#tZT button').forEach(b=>b.classList.toggle('on',+b.dataset.t===zkTab));const L=$('tZList');L.innerHTML='';
  if(zkTab===0){let n=0;for(let id=1;id<UNITS.length;id++){const have=S.u[id];if(UNITS[id].sec&&!have)continue;if(have)n++;const d=document.createElement('button');d.className='zi'+(have?'':' lock');d.appendChild(unitIcon(id));d.insertAdjacentHTML('beforeend',`<div>${have?UNITS[id].n:'？？？'}</div>`);
-   if(have)d.onclick=()=>{const u=UNITS[id],m=lvMul(id)*starBonus(),ic=unitIcon(id);ic.style.cssText='width:96px;height:96px';msg(u.n,'',[['OK']]);$('tMsgB').append(ic);$('tMsgB').insertAdjacentHTML('beforeend',`<div class="rar r${u.r}">${['ふつう','レア','激レア','超激レア'][u.r]}　Lv${have}</div><p>${DESC[id]}</p>${u.real?'<p style="font-size:13px">体力 1　攻撃力 とてもつよい</p>':`<p style="font-size:13px">コスト ${u.real?realC()+'円（おさいふLv20が必要）':u.c+'円'}　体力 ${Math.round(u.hp*m)}<br>${u.heal?'回復 '+Math.round(u.heal*m):'攻撃力 '+Math.round(u.atk*m)}　攻撃間隔 ${u.ai}秒${u.area?'<br>まとめて攻撃':''}</p>`}`)};L.appendChild(d)}
+   if(have)d.onclick=()=>{const u=UNITS[id],m=lvMul(id)*starBonus(),ic=unitIcon(id);ic.style.cssText='width:96px;height:96px';msg(u.n,'',[['OK']]);$('tMsgB').append(ic);$('tMsgB').insertAdjacentHTML('beforeend',`<div class="rar r${u.r}">${['ふつう','レア','激レア','超激レア'][u.r]}　Lv${have}</div><p>${DESC[id]}</p>${u.real?'<p style="font-size:13px">コスト 7000円（おさいふLv20が必要）<br>体力 1　攻撃力 とてもつよい</p>':`<p style="font-size:13px">コスト ${u.real?realC()+'円（おさいふLv20が必要）':u.c+'円'}　体力 ${Math.round(u.hp*m)}<br>${u.heal?'回復 '+Math.round(u.heal*m):'攻撃力 '+Math.round(u.atk*m)}　攻撃間隔 ${u.ai}秒${u.area?'<br>まとめて攻撃':''}</p>`}`)};L.appendChild(d)}
   $('tZkN').textContent=n+'/'+UNITS.filter((u,i)=>u&&(!u.sec||S.u[i])).length}
  else{const ks=Object.keys(ENE);let n=0;ks.forEach(k=>{const e=ENE[k],seen=S.seen[k];if(seen)n++;const d=document.createElement('button');d.className='zi'+(seen?'':' lock');
    d.innerHTML=(ART['e'+k]?`<img src="${ART['e'+k].src}" alt="">`:`<div class="em">${e.e==='DARUMA'?'🎎':e.e}</div>`)+`<div>${seen?e.n:'？？？'}</div>`;
@@ -1256,7 +1256,7 @@ function startBattle(r,i){const s=ST[i];const mul=s.p*RMUL[r]*(s.hidden?1.15:1)*
 let ubPage=0;function buildUB(){sortTeam();$('tHB').style.visibility='';$('tHB').classList.toggle('two',S.team.length>5);const u=$('tUB');u.innerHTML='';for(let k=0;k<5;k++){const id=S.team[ubPage*5+k];const b=document.createElement('button');b.className='ub';
   if(id){b.appendChild(unitIcon(id));b.insertAdjacentHTML('beforeend',`<span class="c">${cTxt(id)}<small>円</small></span><div class="cd"><i></i></div>`);b.onclick=()=>spawnU(id);b.dataset.id=id}else{b.disabled=true;b.classList.add('empty')}u.appendChild(b)}
  requestAnimationFrame(fitB)}
-const wmax=()=>WMAX[B.wl]*(1+.05*pe('wal')),brng=()=>ENX-OWN-20;
+const wmax=()=>Math.round(WMAX[B.wl]*(1+WBON*pe('wal'))),brng=()=>ENX-OWN-20;
 const WMAX=[500,800,1100,1450,1800,2200,2700,3300],WRATE=[18,24,30,36,42,50,58,68],WCOST=[60,120,180,240,300,360,420];
 function spawnU(id){if(!B||B.end||B.ent>0||B.bent>0)return;const u=UNITS[id];if(u.real){if(B.realUsed)return;if(!realOK()){B.fx.push({t:0,dur:1.6,ban:'おさいふをLv20まで育てると出せる！'});return}if(B.money<realC()-.5){B.fx.push({t:0,dur:1.4,ban:'お金を'+realC()+'円ためると出せる！'});return}B.realUsed=1;B.money=0;cnt('spawn');const e=mk(0,u,id);B.ents.push(e);B.ent=B.entM=2.6;B.kir=0;camX=0;B.fx.push({t:0,dur:2.4,ono:'ゴゴゴゴ…',col:'#c58bff',x:OWN+150,y:-110,k:1.8,rot:-.1});hap();beep(70,1.4,'sawtooth',.09);beep(55,1.6,'square',.05,.2);return}if(B.money<u.c||(B.cd[id]||0)>0)return;if(B.ents.filter(e=>!e.side&&!e.dead).length>=50){if(!(B.capT>B.t)){B.capT=B.t+2;B.fx.push({t:0,dur:1.2,ban:'これ以上は出せない！'})}return}cnt('spawn');B.money-=u.c;B.cd[id]=B.cdM[id]=u.cd*(1-.02*pe('cd'));const e=mk(0,u,id);B.ents.push(e);beep(600+Math.random()*80,.06,'triangle',.08);tapv()}
 $('tUBs').onclick=()=>{ubPage=1-ubPage;buildUB();beep(500,.04,'triangle',.06);tapv()};
