@@ -479,7 +479,7 @@ const ENE={
  camel:{n:'ラクダ',e:'🐫',hp:1600,atk:90,rng:32,spd:42,ai:1.5,m:140,sz:1.7,mo:'kick'},
  shark:{n:'サメ',e:'🦈',hp:1300,atk:150,rng:30,spd:55,ai:1.4,m:140,sz:1.6,mo:'claw'},
  ufo:{n:'巨大UFO',e:'🛸',hp:12000,atk:260,rng:110,spd:18,ai:2.4,m:800,sz:3,fly:1,area:1,boss:1,mo:'shot'},
- kao:{n:'顔だけ',e:'🗿',hp:9000,atk:300,rng:60,spd:9,ai:2.6,m:700,sz:3.4,area:1,boss:1,mo:'head'},
+ kao:{n:'顔だけ',e:'🗿',hp:9000,atk:300,rng:60,spd:9,ai:2.6,m:700,sz:2.9,area:1,boss:1,mo:'head'},
  tekubi:{n:'手首だけ',e:'✋',hp:3000,atk:220,rng:40,spd:38,ai:1.2,m:300,sz:1.8,area:1,mo:'claw'},
  hayaguma:{n:'しっぷうグマ',e:'🐻',hp:900,atk:420,rng:26,spd:160,ai:1,m:220,sz:1.6,mo:'claw'},
  zou:{n:'ゾウ',e:'🐘',hp:14000,atk:180,rng:170,spd:11,ai:3.2,m:550,sz:2.8,area:1,mo:'stomp'},
@@ -1352,6 +1352,7 @@ function drawB(){if(!B)return;const t=performance.now()/1000;g.setTransform(1,0,
   if(e.mv&&!e.dead){const ph=e.wk;dy-=Math.abs(Math.sin(ph))*2.2*Math.sqrt(sz);rot+=Math.sin(ph)*.045}
   else if(!e.dead){const b=Math.sin(e.t*2.6)*.018;sy+=b;sx-=b*.6}
   const mo=e.d.mo||'head',rs=Math.sqrt(sz);
+  if(e.side&&e.d.k==='kao'&&!e.dead){dy=-12-Math.sin(e.t*1.5)*6;rot=Math.sin(e.t*.9)*.05}
   if(e.wu>0&&!e.dead){const q=1-e.wu/e.wuM;
    if(mo==='stomp'){dy-=16*rs*Math.sin(q*Math.PI/2);sy+=.08*q;sx-=.05*q}
    else if(mo==='fire'){sx+=.1*q;sy+=.1*q;rot-=.12*q;dx-=4*q}
