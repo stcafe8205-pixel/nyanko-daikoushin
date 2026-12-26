@@ -1288,7 +1288,7 @@ function stepB(dt){if(!B||B.pause||PORT.matches)return;if(B.hs>0&&!B.end){B.hs-=
  for(const s of B.shots){s.t+=dt*(s.k==='fire'?3:2.2);if(s.t>=1&&!s.done){s.done=1;
    const hitR=s.area?40:0;let any=false;
    if(s.area){for(const o of B.ents)if(o.side!==s.side&&!o.dead&&Math.abs(o.x-s.tx)<hitR){dmg(o,s.a);any=true}}else if(s.tgt&&!s.tgt.dead){dmg(s.tgt,s.a);any=true}
-   if(s.k==='magic'){B.fx.push({t:0,dur:.6,x:s.tx,boom:'#c79bff'});if(s.e&&!s.e.side)B.fx.push({t:0,dur:.8,sf:1,x:s.tx});B.fx.push({t:0,dur:.7,ono:'キラーン☆',col:'#e8c8ff',x:s.tx,y:-46,k:1,rot:-.15})}if(s.k==='throw')B.fx.push({t:0,dur:.6,x:s.tx,crack:1});
+   if(s.k==='magic'){B.fx.push({t:0,dur:.6,x:s.tx,boom:'#c79bff'});if(!(s.e&&!s.e.side&&UNITS[s.e.id].c<1000)){if(s.e&&!s.e.side)B.fx.push({t:0,dur:.8,sf:1,x:s.tx});B.fx.push({t:0,dur:.7,ono:'キラーン☆',col:'#e8c8ff',x:s.tx,y:-46,k:1,rot:-.15})}}if(s.k==='throw')B.fx.push({t:0,dur:.6,x:s.tx,crack:1});
    const casX=s.side?OWN:ENX;if(Math.abs(s.tx-casX)<5||Math.abs(s.tx-casX)<40&&s.area)hitCas(s.e,s.a)}}
  B.shots=B.shots.filter(s=>!s.done);
  for(const e of B.ents)if(!e.dead&&e.hp<=0){if(e.side&&e.d.v==='zombie'&&!e.rev){e.rev=1;e.hp=e.mhp*.5;e.stun=1.3;B.fx.push({t:0,dur:1,ono:'ゾンビふっかつ！',col:'#c58bff',x:e.x,y:-50*e.d.sz,k:1.2,rot:-.1});continue}e.dead=1;e.dt=0;if(e.side){cnt('kill');if(e.d.boss)cnt('boss');B.money=Math.min(wmax(),B.money+e.d.m*(1+B.wl*.15)*(1+.05*pe('kill')));beep(260+Math.random()*80,.05,'square',.03)}}
@@ -1304,24 +1304,24 @@ function dmg(o,a,beam,big){if(o.dead)return;if(o.d.inv){o.hit=.1;if(Math.random(
 function strike(e,second){const d=e.d,dir=e.side?-1:1,mo=d.mo||'head',casX=e.side?OWN:ENX,casD=(casX-e.x)*dir;
  const ext=mo==='wave'?1.15:1,R_=d.rng*ext;
  const list=B.ents.filter(o=>o.side!==e.side&&!o.dead&&(o.x-e.x)*dir>=-8&&(o.x-e.x)*dir<=R_+6).sort((a,b)=>(a.x-b.x)*dir);const tgt=list[0];
- const fx=o=>B.fx.push(Object.assign({t:0,x:e.x+dir*12*d.sz,dir,sz:d.sz},o));
+ const fx=o=>B.fx.push(Object.assign({t:0,x:e.x+dir*12*d.sz,dir,sz:d.sz},o));const lite=!e.side&&!d.real&&d.c<1000;
  if(mo==='heal'){for(const o of B.ents)if(o.side===e.side&&!o.dead&&Math.abs(o.x-e.x)<d.rng)o.hp=Math.min(o.mhp,o.hp+d.heal*lvMul(e.id)*starBonus());fx({heal:1,x:e.x,dur:.7});beep(1200,.08,'sine',.05);return}
- if(mo==='magic'&&!e.side&&(e.id===7||e.id===23)){fx({mc:1,x:e.x,dur:.9});if(e.id===23)B.flash=.06}if(!e.side&&e.id===24&&tgt){B.fx.push({t:0,dur:.6,boom2:1,x:tgt.x});beep(70,.25,'sawtooth',.07)}
+ if(mo==='magic'&&!e.side&&e.id===23){fx({mc:1,x:e.x,dur:.9});if(e.id===23)B.flash=.06}if(!e.side&&e.id===24&&tgt){B.fx.push({t:0,dur:.6,boom2:1,x:tgt.x});beep(70,.25,'sawtooth',.07)}
  if(mo==='throw'||mo==='magic'||mo==='shot'){B.shots.push({x:e.x+dir*8,tx:tgt?tgt.x:casX,side:e.side,e,a:e.atk,t:0,tgt,area:d.area,k:mo});return}
  let a=e.atk;if(mo==='punch2'){a*=.5;if(!second)e.p2=.16}
- let crit=false;if(mo==='slash'&&Math.random()<.25){a*=2;crit=true;fx({txt:'会心！',dur:.8})}
+ let crit=false;if(mo==='slash'&&Math.random()<.25){a*=2;crit=true;if(!lite)fx({txt:'会心！',dur:.8})}
  let hits=d.area?list:(tgt?[tgt]:[]);
  if(mo==='fire'){const c=tgt?tgt.x:casX;hits=B.ents.filter(o=>o.side!==e.side&&!o.dead&&Math.abs(o.x-c)<70&&(o.x-e.x)*dir>=-8);fx({fire:1,x:e.x+dir*20,to:c,dur:.6})}
  for(const o of hits){let v=a;if(mo==='ram'&&(o.side?o.d.fly:UNITS[o.id].fly))v*=2;dmg(o,v,0,crit||v>=300);if(mo==='fire')B.fx.push({t:0,dur:.9,ember:1,x:o.x,sz:o.d.sz});if(mo==='shield'&&!o.d.boss){o.x=Math.max(OWN+10,Math.min(ENX-10,o.x+dir*7))}}
  if(casD<=R_+(mo==='fire'?70:0))hitCas(e,a);
- {let ON={stomp:['ドスン！！','#ffd51f'],slash:[crit?'ズアッ！！':'ズバッ！',crit?'#ffd51f':'#fff'],punch2:['バキッ！','#ff7a1a'],fire:['ゴオォッ！！','#ff4a1a'],wave:['ズアッ！！','#ffd51f'],charge:['ドゴォ！','#ff5a4a'],ram:['ドゴォ！','#ff9d1a'],claw:['ザシュッ！','#ff5a4a'],shield:['ドンッ！','#fff'],head:['ゴッ！','#fff'],kick:['ビシッ！','#8fe8ff']}[mo];
+ if(!lite){let ON={stomp:['ドスン！！','#ffd51f'],slash:[crit?'ズアッ！！':'ズバッ！',crit?'#ffd51f':'#fff'],punch2:['バキッ！','#ff7a1a'],fire:['ゴオォッ！！','#ff4a1a'],wave:['ズアッ！！','#ffd51f'],charge:['ドゴォ！','#ff5a4a'],ram:['ドゴォ！','#ff9d1a'],claw:['ザシュッ！','#ff5a4a'],shield:['ドンッ！','#fff'],head:['ゴッ！','#fff'],kick:['ビシッ！','#8fe8ff']}[mo];
  if(d.real)ON=['ワンパン！！','#ffd51f'];const SPO={22:['ゴゴゴ…ドーン！！','#ffd51f'],23:['ホーリー！！','#fff6a0'],24:['ミサイル発射！！','#ff9d1a'],25:['ゴロゴロ…ドーン！！','#fff27a'],8:['居合い斬り！！','#fff'],11:['ズゴゴゴ！！','#ffd51f'],12:['ゴオオオォッ！！','#ff5a1a'],9:['ドカーン！！','#ff9d1a']};if(!e.side&&SPO[e.id]&&Math.random()<.6)ON=SPO[e.id];const always=d.sz>=1.3||d.boss||crit||mo==='fire'||mo==='wave'||mo==='stomp';if(ON&&(always||Math.random()<.22)&&B.fx.filter(q=>q.ono).length<3)fx({ono:ON[0],col:ON[1],dur:.75,x:e.x+dir*(16+10*d.sz),y:-30*d.sz*(d.boss?1.6:1)-10,k:Math.min(2.2,.8+d.sz*.35)*(d.boss?1.3:1),rot:(Math.random()-.5)*.5})}
- if(mo==='shield')fx({ripple:1,dur:.45});if(mo==='stomp'||(mo==='wave')||d.boss&&!e.side===false&&false){}if(mo==='stomp'||d.boss){fx({ring:1,x:e.x+dir*10*d.sz,r:d.rng*1.2+20,dur:.6,y2:1})}if(mo==='stomp'){fx({dust:1,dur:.9,big:0,dbig:1});beep(90,.12,'square',.05)}
+ if(lite){if(mo==='slash')fx({slash:1,dur:.3});else if(mo==='claw')fx({claw:1,dur:.3})}else{if(mo==='stomp'||d.boss){fx({ring:1,x:e.x+dir*10*d.sz,r:d.rng*1.2+20,dur:.6,y2:1})}if(mo==='stomp'){fx({dust:1,dur:.9,big:0,dbig:1});beep(90,.12,'square',.05)}
  else if(mo==='slash')fx({slash:1,dur:.35,crit});
  else if(mo==='claw')fx({claw:1,dur:.35});
  else if(mo==='wave')fx({ring:1,x:e.x,r:R_,dur:.6});
- else if(mo==='charge'||mo==='ram')fx({dust:1,small:1,x:e.x,dur:.4});
- if(!e.side){const id=e.id;
+ else if(mo==='charge'||mo==='ram')fx({dust:1,small:1,x:e.x,dur:.4})}
+ if(!e.side&&!lite){const id=e.id;
   if(id===8){e.dash=.28;B.flash=.1;fx({iai:1,x:e.x,len:R_+70,dur:.45});beep(1600,.06,'sawtooth',.05)}
   else if(id===11){fx({gw:1,x:e.x+dir*20,len:R_+50,dur:.75});beep(60,.3,'square',.06)}
   else if(id===12){fx({bf:1,x:e.x+dir*34*d.sz/2,len:(tgt?Math.abs(tgt.x-e.x):R_)+90,dur:.75});B.flash=.05}
